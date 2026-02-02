@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dern-Support IT Management | 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #3b82f6;
+            --accent: #38bdf8;
+            --dark: #0f172a;
+            --sidebar: #1e293b;
+            --bg: #f1f5f9;
+            --white: #ffffff;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; transition: all 0.3s ease; }
+        body { margin: 0; background: var(--bg); color: var(--dark); overflow-x: hidden; }
+
+        /* --- MODAL STYLE --- */
+        .modal {
+            display: none; position: fixed; z-index: 2000; left: 0; top: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+            align-items: center; justify-content: center;
+        }
+        .modal-content { background: var(--white); padding: 30px; border-radius: 15px; width: 400px; position: relative; }
+        .close-modal { position: absolute; right: 20px; top: 15px; cursor: pointer; font-size: 20px; }
+
+        /* --- LANDING PAGE --- */
+        .landing-page { display: flex; flex-direction: column; min-height: 100vh; }
+        nav {
+            background: var(--dark); color: white; padding: 15px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .logo { font-size: 24px; font-weight: 700; color: var(--accent); }
+        .nav-links button { background: none; border: none; color: white; margin-left: 20px; cursor: pointer; font-weight: 500; }
+        .hero { display: flex; justify-content: space-around; align-items: center; padding: 50px; flex-grow: 1; }
+        .login-card { background: var(--white); padding: 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 400px; }
+        
+        footer { background: var(--dark); color: #94a3b8; padding: 30px 50px; text-align: center; font-size: 14px; }
+
+        /* --- DASHBOARD --- */
+        .dashboard-container { display: none; min-height: 100vh; }
+        .sidebar { width: 260px; background: var(--sidebar); color: white; position: fixed; height: 100%; padding: 20px 0; overflow-y: auto; }
+        .sidebar-btn { width: 100%; padding: 12px 25px; text-align: left; background: none; border: none; color: #cbd5e1; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 14px;}
+        .sidebar-btn:hover, .active-btn { background: #334155; color: white; border-left: 4px solid var(--accent); }
+        .main-content { margin-left: 260px; padding: 30px; width: calc(100% - 260px); }
+
+        /* --- UI COMPONENTS --- */
+        .card { background: var(--white); padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-danger { background: var(--danger); color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .pending { background: #fef3c7; color: #92400e; }
+        .completed { background: #dcfce7; color: #166534; }
+        .cancelled { background: #fee2e2; color: #991b1b; }
+        
+        input, select, textarea { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px;}
+        table { width: 100%; border-collapse: collapse; font-size: 13px;}
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #f1f5f9; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; }
+            .sidebar-btn span { display: none; }
+            .main-content { margin-left: 70px; width: calc(100% - 70px); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="registerModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('registerModal')">&times;</span>
+        <h3>Шинээр бүртгүүлэх</h3>
+        <input type="text" placeholder="Овог нэр">
+        <input type="email" placeholder="Цахим шуудан">
+        <input type="password" placeholder="Нууц үг">
+        <select>
+            <option>Хувь хүн</option>
+            <option>Байгууллага</option>
+        </select>
+        <button class="btn-primary" style="width:100%" onclick="alert('Бүртгэл амжилттай!')">Бүртгүүлэх</button>
+    </div>
+</div>
+
+<div id="forgotModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('forgotModal')">&times;</span>
+        <h3>Нууц үг сэргээх</h3>
+        <input type="email" placeholder="Цахим шуудан">
+        <button class="btn-primary" style="width:100%" onclick="alert('Имэйл илгээгдлээ!')">Илгээх</button>
+    </div>
+</div>
+
+<div id="landingPage" class="landing-page">
+    <nav>
+        <div class="logo"><i class="fas fa-tools"></i> DERN SUPPORT</div>
+        <div class="nav-links">
+            <button onclick="showContent('faq')">Түгээмэл асуултууд</button>
+            <button onclick="showContent('guides')">Заавар зөвлөгөө</button>
+            <button onclick="showContent('help')">Тусламж</button>
+        </div>
+    </nav>
+
+    <div class="hero" id="heroSection">
+        <div class="intro-text">
+            <h1 style="font-size: 48px; color: var(--dark);">Мэргэжлийн <br><span style="color: var(--primary);">Компьютер Засвар</span></h1>
+            <p>Бид таны техник хангамж болон програм хангамжийн <br>бүх төрлийн асуудлыг түргэн шуурхай шийдвэрлэнэ.</p>
+        </div>
+
+        <div class="login-card">
+            <h2>Системд нэвтрэх</h2>
+            <select id="roleSelect">
+                <option value="user">Хувь хүн</option>
+                <option value="org">Байгууллага</option>
+                <option value="staff">Ажилтан</option>
+                <option value="admin">Админ</option>
+            </select>
+            <input type="text" id="username" placeholder="Хэрэглэгчийн нэр">
+            <input type="password" id="password" placeholder="Нууц үг">
+            <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="handleLogin()">Нэвтрэх</button>
+            <div style="margin-top: 15px; font-size: 13px; display: flex; justify-content: space-between;">
+                <a href="javascript:void(0)" onclick="openModal('registerModal')" style="color: var(--primary); text-decoration: none;">Шинээр бүртгүүлэх</a>
+                <a href="javascript:void(0)" onclick="openModal('forgotModal')" style="color: #64748b; text-decoration: none;">Нууц үг мартсан?</a>
+            </div>
+        </div>
+    </div>
+    
+    <div id="extraContent" class="hero" style="display:none; flex-direction:column; align-items:flex-start; padding: 50px 100px;">
+        <button onclick="hideContent()" class="btn-primary" style="background:var(--dark); margin-bottom:20px;">← Буцах</button>
+        <div id="contentTarget" style="width:100%"></div>
+    </div>
+
+    <footer>
+        &copy; Copyright 2026 - DERN SUPPORT IT SOLUTIONS. All Rights Reserved.
+    </footer>
+</div>
+
+<div id="dashboard" class="dashboard-container">
+    <div class="sidebar">
+        <div class="logo" style="padding: 0 25px 30px;">DERN DASH</div>
+        <div id="sidebarMenus"></div>
+        <button class="sidebar-btn" style="margin-top: 50px; color: var(--danger);" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> <span>Гарах</span>
+        </button>
+    </div>
+
+    <div class="main-content">
+        <header style="display: flex; justify-content: space-between; align-items:center; margin-bottom: 20px;">
+            <h2 id="viewTitle" style="font-size: 20px;">Хянах самбар</h2>
+            <div id="userBadge" class="card" style="padding: 10px 20px; margin: 0; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-user-circle" style="font-size: 24px; color: var(--primary);"></i>
+                <span id="currentUserName" style="font-weight: 600;">Admin</span>
+            </div>
+        </header>
+        <div id="viewContainer"></div>
+    </div>
+</div>
+
+<script>
+    // --- DATA ---
+    let currentUser = null;
+    let requests = [
+        { id: '101', title: 'Дэлгэц асахгүй байна', type: 'Hardware', status: 'Pending', user: 'Баатар', date: '2026-02-01', location: 'Сүхбаатар дүүрэг', urgency: 'Яаралтай', cat: 'New' },
+        { id: '102', title: 'Windows суулгах', type: 'Software', status: 'Completed', user: 'Болд', date: '2026-01-25', location: 'Салбар дээр', urgency: 'Хэвийн', cat: 'Old' }
+    ];
+    let inventory = [
+        { id: 1, name: 'RAM 8GB DDR4', qty: 15, price: '120,000₮' },
+        { id: 2, name: 'SSD 512GB', qty: 8, price: '180,000₮' }
+    ];
+
+    // --- MODAL & LANDING ---
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function hideContent() { document.getElementById('heroSection').style.display = 'flex'; document.getElementById('extraContent').style.display = 'none'; }
+    function showContent(type) {
+        document.getElementById('heroSection').style.display = 'none';
+        document.getElementById('extraContent').style.display = 'flex';
+        const target = document.getElementById('contentTarget');
+        target.innerHTML = `<div class="card"><h3>${type.toUpperCase()} хэсэг</h3><p>Мэдээлэл удахгүй нэмэгдэнэ.</p></div>`;
+    }
+
+    // --- LOGIN ---
+    function handleLogin() {
+        const role = document.getElementById('roleSelect').value;
+        const user = document.getElementById('username').value || 'User';
+        currentUser = { name: user, role: role };
+        document.getElementById('landingPage').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'flex';
+        document.getElementById('currentUserName').innerText = `${user} (${role.toUpperCase()})`;
+        buildMenu(role);
+        loadView('home');
+    }
+
+    function logout() { location.reload(); }
+
+    // --- SIDEBAR MENUS ---
+    function buildMenu(role) {
+        const menuBox = document.getElementById('sidebarMenus');
+        let menus = '';
+        if (role === 'admin' || role === 'staff') {
+            const isAdmin = role === 'admin';
+            menus = `
+                <button class="sidebar-btn" onclick="loadView('requests')"><i class="fas fa-list"></i> <span>Хүсэлтүүд</span></button>
+                <button class="sidebar-btn" onclick="loadView('feedback')"><i class="fas fa-comments"></i> <span>Сэтгэгдэл & График</span></button>
+                <button class="sidebar-btn" onclick="loadView('inventory')"><i class="fas fa-warehouse"></i> <span>Сэлбэгийн агуулах</span></button>
+                <button class="sidebar-btn" onclick="loadView('register_req')"><i class="fas fa-plus-square"></i> <span>Хүсэлт бүртгэх</span></button>
+                <button class="sidebar-btn" onclick="loadView('user_mgmt')"><i class="fas fa-users-cog"></i> <span>Хэрэглэгч удирдах</span></button>
+                <button class="sidebar-btn" onclick="loadView('work_info')"><i class="fas fa-briefcase"></i> <span>Ажлын мэдээлэл</span></button>
+                <button class="sidebar-btn" onclick="loadView('locations')"><i class="fas fa-map-marked-alt"></i> <span>Байршил зураг</span></button>
+                <button class="sidebar-btn" onclick="loadView('appointments')"><i class="fas fa-clock"></i> <span>Цагийн захиалга</span></button>
+            `;
+        } else {
+            menus = `
+                <button class="sidebar-btn" onclick="loadView('new_order')"><i class="fas fa-pen-fancy"></i> <span>Захиалга өгөх</span></button>
+                <button class="sidebar-btn" onclick="loadView('my_requests')"><i class="fas fa-history"></i> <span>Миний хүсэлтүүд</span></button>
+                <button class="sidebar-btn" onclick="loadView('chat')"><i class="fas fa-comment-dots"></i> <span>Чат & Санал</span></button>
+                <button class="sidebar-btn" onclick="loadView('appointment_book')"><i class="fas fa-calendar-check"></i> <span>Цаг захиалах</span></button>
+                <button class="sidebar-btn" onclick="loadView('profile')"><i class="fas fa-id-card"></i> <span>Миний профайл</span></button>
+            `;
+        }
+        menuBox.innerHTML = menus;
+    }
+
+    // --- VIEW LOADER ---
+    function loadView(view) {
+        const container = document.getElementById('viewContainer');
+        const title = document.getElementById('viewTitle');
+        const role = currentUser.role;
+
+        switch(view) {
+            case 'requests':
+                title.innerText = "Хэрэглэгчийн хүсэлтүүд";
+                container.innerHTML = `
+                    <div class="card">
+                        <div class="grid-2" style="margin-bottom:15px">
+                            <input type="text" placeholder="Хайх...">
+                            <select><option>Шинэ нь эхэндээ</option><option>Хуучин нь эхэндээ</option></select>
+                        </div>
+                        <table>
+                            <thead><tr><th>ID</th><th>Хэрэглэгч</th><th>Ажил</th><th>Төлөв</th><th>Үйлдэл</th></tr></thead>
+                            <tbody>
+                                ${requests.map(r=>`<tr><td>${r.id}</td><td>${r.user}</td><td>${r.title}</td><td><span class="status-badge ${r.status.toLowerCase()}">${r.status}</span></td>
+                                <td><button class="btn-primary" style="padding:4px 8px">Зөвшөөрөх</button> <button class="btn-danger" style="padding:4px 8px">Цуцлах</button></td></tr>`).join('')}
+                                ${role==='staff' ? `<tr><td colspan="5" style="color:red">Цуцлагдсан хүсэлт: REQ099 - Програм гацалт</td></tr>` : ''}
+                            </tbody>
+                        </table>
+                    </div>`;
+                break;
+
+            case 'feedback':
+                title.innerText = "Сэтгэгдэл & Тайлан";
+                container.innerHTML = `
+                    <div class="grid-2">
+                        <div class="card"><h3>Өсөлт/Бууралт</h3><canvas id="chart1"></canvas></div>
+                        <div class="card"><h3>Сэтгэл ханамж</h3><canvas id="chart2"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3>Сэтгэгдлүүд</h3>
+                        <p><strong>Баатар:</strong> Маш хурдан засаж өглөө. <button class="btn-primary">Хариу бичих</button></p>
+                    </div>`;
+                initCharts();
+                break;
+
+            case 'inventory':
+                title.innerText = "Сэлбэгийн агуулах";
+                container.innerHTML = `
+                    <div class="card">
+                        ${role==='admin' ? '<button class="btn-primary">+ Шинэ сэлбэг нэмэх</button>' : '<p>Зөвхөн харах эрхтэй</p>'}
+                        <table>
+                            <thead><tr><th>Нэр</th><th>Тоо</th><th>Үнэ</th>${role==='admin' ? '<th>Засах</th>' : ''}</tr></thead>
+                            <tbody>${inventory.map(i=>`<tr><td>${i.name}</td><td>${i.qty}</td><td>${i.price}</td>${role==='admin' ? '<td><i class="fas fa-edit"></i></td>' : ''}</tr>`).join('')}</tbody>
+                        </table>
+                    </div>`;
+                break;
+
+            case 'register_req':
+                title.innerText = "Хүсэлт бүртгэх";
+                container.innerHTML = `
+                    <div class="card">
+                        <div class="grid-2">
+                            <select><option>Хувь хүн</option><option>Байгууллага</option></select>
+                            <input type="text" placeholder="Байршил (Address)">
+                            <select><option>Шинэ</option><option>Хуучин</option></select>
+                            <select><option>Hardware</option><option>Software</option></select>
+                            <input type="text" placeholder="Гүйцэтгэх ажлын нэр">
+                            <input type="text" placeholder="Хэрэглэгчийн ID">
+                            <input type="date" title="Эхлэх">
+                            <input type="date" title="Дуусах">
+                            ${role==='staff' ? '<select><option>Яаралтай</option><option>Хэвийн</option></select>' : ''}
+                        </div>
+                        <textarea placeholder="Ажлын дэлгэрэнгүй"></textarea>
+                        <button class="btn-primary">Мэдэгдэл илгээж хадгалах</button>
+                    </div>`;
+                break;
+
+            case 'user_mgmt':
+                title.innerText = "Хэрэглэгч удирдах";
+                container.innerHTML = `
+                    <div class="card">
+                        <div class="grid-2"><input type="text" placeholder="Нэрээр хайх"><select><option>A-Z</option><option>Шинэ хэрэглэгч</option></select></div>
+                        <table>
+                            <tr><th>ID</th><th>Нэр</th><th>Төрөл</th><th>Үйлдэл</th></tr>
+                            <tr><td>USR001</td><td>Дорж</td><td>Хувь хүн</td><td><button class="btn-danger">Устгах</button> <button class="btn-primary">Холбогдох</button></td></tr>
+                        </table>
+                    </div>`;
+                break;
+
+            case 'work_info':
+                title.innerText = "Ажлын мэдээлэл";
+                container.innerHTML = `
+                    <div class="card">
+                        <div class="grid-2"><input type="date"><input type="text" placeholder="Байршлаар шүүх"></div>
+                        <div style="margin-top:20px; border-top: 1px solid #ddd; padding-top:10px">
+                            <p>Нийт гүйцэтгэсэн ажил: 150</p>
+                            <p style="float:right; font-weight:bold">Нийт дүн: 150</p>
+                        </div>
+                    </div>`;
+                break;
+
+            case 'locations':
+                title.innerText = "Байршлуудын дүн шинжилгээ";
+                container.innerHTML = `
+                    <div class="card">
+                        <p>Хүсэлт ирж буй байршлуудыг зургаар харах:</p>
+                        <div style="width:100%; height:200px; background:#e2e8f0; display:flex; align-items:center; justify-content:center; border-radius:10px">
+                            [ Газрын зураг (Map View) энд харагдана ]
+                        </div>
+                    </div>`;
+                break;
+
+            case 'new_order':
+                title.innerText = "Захиалга өгөх";
+                container.innerHTML = `
+                    <div class="card">
+                        <div class="grid-2">
+                            <input type="text" placeholder="Байршил">
+                            <select><option>Hardware</option><option>Software</option></select>
+                            <input type="text" placeholder="Ажлын нэр">
+                            <select><option>Хэвийн</option><option>Яаралтай</option></select>
+                        </div>
+                        <textarea placeholder="Дэлгэрэнгүй тайлбар"></textarea>
+                        <button class="btn-primary" onclick="alert('Захиалга илгээгдлээ')">Илгээх</button>
+                    </div>`;
+                break;
+
+            case 'my_requests':
+                title.innerText = "Миний хүсэлтүүд";
+                container.innerHTML = `
+                    <div class="card">
+                        <table>
+                            <tr><th>ID</th><th>Ажил</th><th>Төлөв</th><th>Үйлдэл</th></tr>
+                            <tr><td>101</td><td>Дэлгэц засах</td><td><span class="status-badge pending">Хүлээгдэж буй</span></td>
+                            <td><button class="btn-danger">Цуцлах</button></td></tr>
+                        </table>
+                    </div>
+                    <div class="card">
+                        <h3>Мэдэгдэл</h3>
+                        <p style="color:var(--success)">✅ REQ102 ажил дууслаа. Та ажлыг үнэлнэ үү: ⭐⭐⭐⭐⭐</p>
+                    </div>`;
+                break;
+
+            case 'profile':
+                title.innerText = "Миний профайл";
+                let fields = role === 'org' ? 
+                    `<input value="Dern Co.Ltd"> <input value="88112233"> <input value="80010122">` :
+                    `<input value="${currentUser.name}"> <input value="99001122"> <select><option>Эрэгтэй</option><option>Эмэгтэй</option></select>`;
+                container.innerHTML = `
+                    <div class="card" style="max-width:400px">
+                        <img src="https://via.placeholder.com/100" style="border-radius:50%; margin-bottom:10px">
+                        ${fields}
+                        <input type="email" value="user@mail.mn">
+                        <button class="btn-primary">Шинэчлэх</button>
+                    </div>`;
+                break;
+
+            case 'appointment_book':
+                title.innerText = "Засвар дуудлагын цаг захиалах";
+                container.innerHTML = `
+                    <div class="card" style="max-width:500px">
+                        <input type="text" placeholder="Цаг захиалах шалтгаан">
+                        <input type="date">
+                        <input type="time">
+                        <button class="btn-primary">Цаг захиалах</button>
+                    </div>`;
+                break;
+
+            default:
+                container.innerHTML = `<div class="card"><h3>Тавтай морил, ${currentUser.name}</h3><p>Зүүн цэснээс сонголт хийж ажлаа үргэлжлүүлнэ үү.</p></div>`;
+        }
+    }
+
+    function initCharts() {
+        setTimeout(() => {
+            new Chart(document.getElementById('chart1'), {
+                type: 'line',
+                data: { labels: ['Jan', 'Feb', 'Mar'], datasets: [{ label: 'Өсөлт', data: [10, 25, 15], borderColor: '#2563eb' }] }
+            });
+            new Chart(document.getElementById('chart2'), {
+                type: 'bar',
+                data: { labels: ['5★', '4★', '3★'], datasets: [{ label: 'Үнэлгээ', data: [50, 20, 5], backgroundColor: '#38bdf8' }] }
+            });
+        }, 100);
+    }
+</script>
+
+</body>
+
+</html>
